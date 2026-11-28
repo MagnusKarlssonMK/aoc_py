@@ -1,61 +1,90 @@
 """
 2021 day 12 - Passage Pathing
 
-Store the input as an adjacency list, and then perform a sort of modified BFS, where instead of saving a
-'visited' list, the entire path is carried on the queue instead of just the previously visited caves, since
-whether a cave may be entered again depends on what the path has already been through. Every path that
-reaches 'end' is counted. For Part 2, just allow one small cave to be visited an extra time, and carry a
-flag on the queue recording whether that extra visit is still unspent.
-
-The search relies on the input having no edge between two big caves. Any cycle made up only of big caves
-would admit infinitely many paths, so the puzzle never supplies one. The guard against stepping straight
-back to the cave the path just came from covers the two-cave case, but not a longer big-cave cycle.
+Represent the nodes in binary format as indexes to avoid string juggling, and a much faster
+solution by using bitmasks for the edges in the graph. The graph is then traversed with a fairly
+standard memoized DFS, with the addition of a bool for keeping track of any revisited small cave
+for part 2.
 """
+
+from typing import Final
+
+START_IDX: Final = 0
+END_IDX: Final = 1
+INITIAL_SMALL_CAVES: Final = (1 << START_IDX) | (1 << END_IDX)
+
+
+def node_id(
+    name: str, ids: dict[str, int], graph: list[int], small_caves: int
+) -> tuple[int, int]:
+    if (n := ids.get(name)) is not None:
+        return n, small_caves
+    id = len(ids)
+    if name.islower():
+        small_caves |= 1 << id
+    ids[name] = id
+    graph.append(0)
+    return id, small_caves
 
 
 class InputData:
-    def __init__(self, rawstr: str) -> None:
-        self.__adj: dict[str, list[str]] = {}
-        for line in rawstr.splitlines():
+    def __init__(self, s: str) -> None:
+        ids = {"start": START_IDX, "end": END_IDX}
+        self.__graph = [0, 0]
+        self.__small_caves = INITIAL_SMALL_CAVES
+        for line in s.splitlines():
             node1, node2 = line.split("-")
-            self.__adj.setdefault(node1, []).append(node2)
-            self.__adj.setdefault(node2, []).append(node1)
+            a, self.__small_caves = node_id(
+                node1, ids, self.__graph, self.__small_caves
+            )
+            b, self.__small_caves = node_id(
+                node2, ids, self.__graph, self.__small_caves
+            )
+            if a != END_IDX and b != START_IDX:
+                self.__graph[a] |= 1 << b
+            if a != START_IDX and b != END_IDX:
+                self.__graph[b] |= 1 << a
 
-    def findallpaths(self, bonusstep: int = 0) -> int:
-        """Returns number of possible paths from 'start' to 'end', where each small cave is
-        visited at most once plus 'bonusstep' further times."""
-        npaths = 0
-        queue: list[tuple[str, list[str], int]] = [("start", [], bonusstep)]
-        while queue:
-            currentnode, path, cbonus = queue.pop(0)
-            currentpath = [node for node in path]
-            currentpath.append(currentnode)
-            if currentnode == "end":
-                npaths += 1
-            else:
-                for neighbor in self.__adj[currentnode]:
-                    nbonus = cbonus
-                    if (
-                        neighbor.isupper()
-                        and currentnode.isupper()
-                        and neighbor == currentpath[-2]
-                    ) or neighbor == "start":
-                        continue
-                    elif neighbor.islower() and neighbor in currentpath:
-                        if nbonus > 0:
-                            nbonus -= 1
-                        else:
-                            continue
-                    queue.append((neighbor, currentpath, nbonus))
-        return npaths
+    def walk(
+        self,
+        node: int,
+        visited: int,
+        can_revisit_small: bool,
+        memo: dict[tuple[int, int, bool], int],
+    ) -> int:
+        if node == END_IDX:
+            return 1
+
+        key = (node, visited, can_revisit_small)
+        if (v := memo.get(key)) is not None:
+            return v
+
+        node_val = 1 << node
+        # Only small caves matter for the visit restriction, so large caves are left out of the
+        # memo key state.
+        new_visited = (
+            visited | node_val if (node_val & self.__small_caves) != 0 else visited
+        )
+        result = 0
+        neighbors = self.__graph[node]
+        for new_node in range(neighbors.bit_length()):
+            if ((neighbors >> new_node) & 1) == 0:
+                continue
+            if (node_val & self.__small_caves) == 0 or (node_val & visited) == 0:
+                result += self.walk(new_node, new_visited, can_revisit_small, memo)
+            elif can_revisit_small:
+                result += self.walk(new_node, new_visited, False, memo)
+
+        memo[key] = result
+        return result
 
 
 def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     p1 = p2 = "-1"
     p = InputData(inputdata)
     if part in (None, 1):
-        p1 = str(p.findallpaths())
+        p1 = str(p.walk(START_IDX, 0, False, {}))
     if part in (None, 2):
-        p2 = str(p.findallpaths(1))
+        p2 = str(p.walk(START_IDX, 0, True, {}))
 
     return p1, p2
