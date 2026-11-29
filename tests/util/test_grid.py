@@ -71,4 +71,4 @@ def test_set_point() -> None:
 
 
 def test_str() -> None:
-    assert str(Grid("ab\ncd")) == "ab\ncd\n"
+    assert str(Grid("ab\ncd")) == "\nab\ncd\n"

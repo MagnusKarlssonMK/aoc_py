@@ -55,7 +55,7 @@ class InputData:
             if c == 1:
                 canvas.set_point(p, "#")
         # Add line break in front to ensure the first line of the output starts without offset
-        return "\n" + str(canvas)
+        return str(canvas)
 
 
 def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:

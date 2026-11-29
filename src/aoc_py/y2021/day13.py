@@ -10,8 +10,6 @@ the dots, so a sheet can be larger than the dots sitting on it, and an input has
 axes for both dimensions to be set.
 """
 
-from typing import override
-
 from aoc_py.util.grid import Grid
 from aoc_py.util.point import Point
 
@@ -24,56 +22,45 @@ class InputData:
             (left.split()[2], int(right))
             for left, right in [line.split("=") for line in foldings.splitlines()]
         ]
-        self.__dots = set(self.__initialdots)
-        self.__height = -1
-        self.__width = -1
 
-    def __fold(self, index: int) -> None:
-        axis, value = self.__foldings[index]
-        new_dots: set[Point] = set()
-        if axis == "x":
-            for d in self.__dots:
-                if d.x > value:
-                    new_dots.add(Point(2 * value - d.x, d.y))
-                else:
-                    new_dots.add(d)
-            self.__width = value
-        else:  # y
-            for d in self.__dots:
-                if d.y > value:
-                    new_dots.add(Point(d.x, 2 * value - d.y))
-                else:
-                    new_dots.add(d)
-            self.__height = value
-        self.__dots = new_dots
-
-    def fold_and_get_dots(self) -> int:
-        """Folds along every fold in turn and returns the number of dots left after the first
-        one. The initial dots are restored first, so the folding can be run more than once."""
-        self.__dots = set(self.__initialdots)
-        self.__width = self.__height = -1
-        p1 = -1
-        for idx, _ in enumerate(self.__foldings):
-            self.__fold(idx)
+    def solve(self) -> tuple[int, str]:
+        dots = set(self.__initialdots)
+        width = max([d.x for d in dots])
+        height = max([d.y for d in dots])
+        p1 = 0
+        for idx, fold in enumerate(self.__foldings):
+            new_dots: set[Point] = set()
+            axis, value = fold
+            if axis == "x":
+                for d in dots:
+                    if d.x > value:
+                        new_dots.add(Point(2 * value - d.x, d.y))
+                    else:
+                        new_dots.add(d)
+                width = value
+            else:  # y
+                for d in dots:
+                    if d.y > value:
+                        new_dots.add(Point(d.x, 2 * value - d.y))
+                    else:
+                        new_dots.add(d)
+                height = value
+            dots = new_dots
             if idx == 0:
-                p1 = len(self.__dots)
-        return p1
-
-    @override
-    def __str__(self) -> str:
-        grid = Grid.new(self.__width, self.__height, ".")
-        for d in self.__dots:
-            grid.set_point(d, "#")
-        return str(grid)
+                p1 = len(dots)
+        grid = Grid.new(width, height, ".")
+        for dot in dots:
+            grid.set_point(dot, "#")
+        return p1, str(grid)
 
 
 def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     p1 = p2 = "-1"
     p = InputData(inputdata)
-    r1 = p.fold_and_get_dots()
+    r1, r2 = p.solve()
     if part in (None, 1):
         p1 = str(r1)
     if part in (None, 2):
-        p2 = str(p)
+        p2 = r2
 
     return p1, p2
