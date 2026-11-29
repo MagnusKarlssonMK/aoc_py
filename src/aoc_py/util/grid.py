@@ -71,7 +71,7 @@ class Grid:
 
     @override
     def __str__(self) -> str:
-        r = ""
+        r = "\n"
         for i, c in enumerate(self.elements):
             r += c
             if (i + 1) % self.x_max == 0:

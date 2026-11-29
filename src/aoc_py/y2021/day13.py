@@ -74,6 +74,6 @@ def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     if part in (None, 1):
         p1 = str(r1)
     if part in (None, 2):
-        p2 = f"\n{p}"
+        p2 = str(p)
 
     return p1, p2

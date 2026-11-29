@@ -12,6 +12,9 @@ from enum import Enum
 
 import numpy as np
 
+from aoc_py.util.grid import Grid
+from aoc_py.util.point import Point
+
 
 class Operation(Enum):
     RECT = "rect"
@@ -63,15 +66,12 @@ class InputData:
         return int(np.sum(self.__grid))
 
     def draw_screen(self) -> str:
-        displaytext = ""
+        display = Grid.new(self.__screen_width, self.__screen_height, ".")
         for row in range(self.__screen_height):
             for col in range(self.__screen_width):
-                if self.__grid[row][col] == 0:
-                    displaytext += "."
-                else:
-                    displaytext += "#"
-            displaytext += "\n"
-        return displaytext
+                if self.__grid[row][col] != 0:
+                    display.set_point(Point(x=col, y=row), "#")
+        return str(display)
 
 
 def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
@@ -81,6 +81,6 @@ def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     if part in (None, 1):
         p1 = str(r1)
     if part in (None, 2):
-        p2 = "\n" + p.draw_screen()
+        p2 = p.draw_screen()
 
     return p1, p2

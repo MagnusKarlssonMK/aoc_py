@@ -9,6 +9,9 @@ box containing the points is the smallest.
 import re
 from dataclasses import dataclass
 
+from aoc_py.util.grid import Grid
+from aoc_py.util.point import Point
+
 
 @dataclass(slots=True)
 class Position:
@@ -39,10 +42,10 @@ def get_box_area(positions: list[Position]) -> int:
 
 def render_grid(positions: list[Position]) -> str:
     min_x, max_x, min_y, max_y = get_bounds(positions)
-    grid = [["." for _ in range(max_x - min_x + 1)] for _ in range(max_y - min_y + 1)]
+    grid = Grid.new(max_x - min_x + 1, max_y - min_y + 1, ".")
     for p in positions:
-        grid[p.y - min_y][p.x - min_x] = "#"
-    return "\n" + "\n".join("".join(g) for g in grid)
+        grid.set_point(Point(x=p.x - min_x, y=p.y - min_y), "#")
+    return str(grid)
 
 
 class InputData:

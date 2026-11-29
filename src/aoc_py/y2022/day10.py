@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Final
 
+from aoc_py.util.grid import Grid
+from aoc_py.util.point import Point
+
 CHECKPOINTS: Final = (20, 60, 100, 140, 180, 220)
 
 
@@ -50,10 +53,11 @@ class InputData:
         return result
 
     def get_p2(self) -> str:
-        crt = [["" for _ in range(40)] for _ in range(6)]
+        crt = Grid.new(40, 6, ".")
 
         def update_crt(cycle: int, x: int) -> None:
-            crt[cycle // 40][cycle % 40] = "#" if abs(x - (cycle % 40)) <= 1 else "."
+            value = "#" if abs(x - (cycle % 40)) <= 1 else "."
+            crt.set_point(Point(x=cycle % 40, y=cycle // 40), value)
 
         reg_x = 1
         cyclenbr = 0
@@ -67,7 +71,7 @@ class InputData:
                 update_crt(cyclenbr, reg_x)
                 cyclenbr += 1
                 reg_x += p.value
-        return "".join(["".join(line + ["\n"]) for line in crt])
+        return str(crt)
 
 
 def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
@@ -76,6 +80,6 @@ def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     if part in (None, 1):
         p1 = str(p.get_p1())
     if part in (None, 2):
-        p2 = "\n" + p.get_p2()
+        p2 = p.get_p2()
 
     return p1, p2
