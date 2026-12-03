@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from typing import override
 
 from aoc_py.util.point import Point
@@ -68,6 +69,17 @@ class Grid:
         """Sets the Point p to the value v. Will do nothing if p is out-of-bounds."""
         if 0 <= p.x < self.x_max and 0 <= p.y < self.y_max:
             self.elements[self.x_max * p.y + p.x] = v
+
+    def enumerate_points(self) -> Generator[tuple[Point, str]]:
+        """Generates an iterator of all point+value combinations in the grid."""
+        for i, v in enumerate(self.elements):
+            yield self.get_point(i), v
+
+    def enumerate_filtered_points(self, value: str) -> Generator[Point]:
+        """Generates an iterator of all points in the grid where its element matches `value`."""
+        for i, v in enumerate(self.elements):
+            if v == value:
+                yield self.get_point(i)
 
     @override
     def __str__(self) -> str:

@@ -72,3 +72,17 @@ def test_set_point() -> None:
 
 def test_str() -> None:
     assert str(Grid("ab\ncd")) == "\nab\ncd\n"
+
+
+def test_enumerate_points() -> None:
+    grid = Grid("12\n34")
+    points = [Point(0, 0), Point(1, 0), Point(0, 1), Point(1, 1)]
+    for i, (p, v) in enumerate(grid.enumerate_points()):
+        assert p == points[i]
+        assert i + 1 == int(v)
+
+
+def test_enumerate_filtered_points() -> None:
+    grid = Grid("12\n34")
+    for p in grid.enumerate_filtered_points("3"):
+        assert p == Point(0, 1)
