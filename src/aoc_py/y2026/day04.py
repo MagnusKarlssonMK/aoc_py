@@ -2,30 +2,25 @@
 2025 day 4 - Perilous Pier
 
 We don't need to actually figure out the colors to fill the question marks with; it's enough to
-simply try a chunk size, scan all the generated chunks and see whether all colors in every position
-is compatible.
+simply try a chunk size and, for each position within the chunk, check that all colors found at
+that position across all chunks are compatible.
 """
-
-import itertools
 
 
 def minimum_instructions(colors: str) -> int:
     maxlen = len(colors)
-
     for n in range(1, maxlen):
-        seen = ["0"] * n  # 0 means "no known color yet"
         valid = True
-
-        for chunk in itertools.batched(colors, n):
-            for i, color in enumerate(chunk):
+        for i in range(n):
+            known = "0"
+            for color in colors[i::n]:
                 if color == "?":
                     continue
-                if seen[i] == "0":
-                    seen[i] = color
-                elif seen[i] != color:
+                if known == "0":
+                    known = color
+                elif known != color:
                     valid = False
                     break
-
             if not valid:
                 break
         if valid:
