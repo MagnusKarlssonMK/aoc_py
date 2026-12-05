@@ -1,5 +1,11 @@
 """
-2025 day 01 - Secret Entrance
+# 2025 day 01 - Secret Entrance
+
+Straightforward; make a counter dict, sort by value and then pick out the first and last three
+values.
+
+The puzzle description does not specify how to handle potential ties for third place, so it is
+assumed that the input is constructed in a way that this doesn't happen.
 """
 
 

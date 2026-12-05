@@ -1,3 +1,5 @@
+from aoc_py.y2026.day04 import solve_parts
+
 TEST_OFFICIAL_1 = """rgbrgbrgbr
 ?rv
 o??v???y
@@ -19,8 +21,6 @@ b?g??
 ??
 ?????
 ?r??v?r"""
-
-from aoc_py.y2026.day04 import solve_parts
 
 # ----------- Part 1 ------------
 

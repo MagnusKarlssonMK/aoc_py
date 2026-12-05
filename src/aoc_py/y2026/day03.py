@@ -1,5 +1,5 @@
 """
-2025 day 3 - Foggy Forest
+# 2025 day 3 - Foggy Forest
 """
 
 from aoc_py.util.grid import Grid
@@ -24,7 +24,7 @@ class InputData:
         side = (p2 - p1).rotate_right()
         return self.is_tree(p1 + side) and self.is_tree(p2 + side)
 
-    def get_p1(self) -> int:
+    def solve_part1(self) -> int:
         squares = 0
         for y in range(self.__forest.y_max - 1):
             row = self.trees_in_row(y)
@@ -34,7 +34,7 @@ class InputData:
                         squares += 1
         return squares
 
-    def get_p2(self) -> int:
+    def solve_part2(self) -> int:
         squares = 0
         trees = [p for p in self.__forest.enumerate_filtered_points("#")]
         # Note: trees are row-major, so p2.y >= p1.y is guaranteed
@@ -49,8 +49,8 @@ def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     p1 = p2 = "-1"
     p = InputData(inputdata)
     if part in (None, 1):
-        p1 = str(p.get_p1())
+        p1 = str(p.solve_part1())
     if part in (None, 2):
-        p2 = str(p.get_p2())
+        p2 = str(p.solve_part2())
 
     return p1, p2

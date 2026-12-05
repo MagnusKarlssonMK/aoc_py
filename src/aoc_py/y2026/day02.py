@@ -1,5 +1,20 @@
 """
-2025 day 02 - Fulminating Farmland
+# 2025 day 02 - Fulminating Farmland
+
+## Part 1
+
+Just step through the input colors and calculate the distance. The main tricky thing is to keep in
+mind that the modulo will wrap around to 6 rather than 0; moving to the same color will not make us
+stay on the same spot.
+
+## Part 2
+
+There is actually no need to rearrange anything; the maximum distance will be achieved by moving to
+waypoints with the same color as long as possible, then moving to the color furthest away (which is
+in backwards order). So if we were to rearrange the input the result would be grouped in the order
+`r,v,b,g,y,o`. So its essentially a sorting function. But we can get the answer by simply counting
+the number of waypoints of the same color (n) instead, and then calculate the maximum distance from
+`6 * (n - 1)` for each color, and then adding the distance from moving from one color to the next.
 """
 
 from typing import Final
@@ -17,7 +32,7 @@ class InputData:
     def __init__(self, s: str) -> None:
         self.__colors = [COLOR_MAP[c] for c in s]
 
-    def get_p1(self) -> int:
+    def solve_part1(self) -> int:
         steps = 0
         current = 0
         for to_color in self.__colors:
@@ -25,7 +40,7 @@ class InputData:
             current = to_color
         return steps
 
-    def get_p2(self) -> int:
+    def solve_part2(self) -> int:
         steps = 0
         counts = [0] * NBR_COLORS
         counts[0] = 1  # We start at 'r'
@@ -52,8 +67,8 @@ def solve_parts(inputdata: str, part: int | None = None) -> tuple[str, str]:
     p1 = p2 = "-1"
     p = InputData(inputdata)
     if part in (None, 1):
-        p1 = str(p.get_p1())
+        p1 = str(p.solve_part1())
     if part in (None, 2):
-        p2 = str(p.get_p2())
+        p2 = str(p.solve_part2())
 
     return p1, p2
