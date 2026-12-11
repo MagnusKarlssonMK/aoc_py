@@ -1,5 +1,5 @@
 """
-# 2025 day 4 - Perilous Pier
+# 2026 day 4 - Perilous Pier
 
 We don't need to actually figure out the colors to fill the question marks with; it's enough to
 simply try a chunk size and, for each position within the chunk, check that all colors found at

@@ -1,5 +1,5 @@
 """
-# 2025 day 5 - Rhythmic Factory
+# 2026 day 5 - Rhythmic Factory
 
 Solves both parts in one pass by using a simple BFS to keep pressing buttons as long as a number
 not yet seen is generated, while keeping track of the number of presses made. Keep track of the sum

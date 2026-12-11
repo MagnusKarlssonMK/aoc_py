@@ -1,5 +1,5 @@
 """
-# 2025 day 3 - Foggy Forest
+# 2026 day 3 - Foggy Forest
 """
 
 from aoc_py.util.grid import Grid

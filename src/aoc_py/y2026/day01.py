@@ -1,5 +1,5 @@
 """
-# 2025 day 01 - Secret Entrance
+# 2026 day 01 - Secret Entrance
 
 Straightforward; make a counter dict, sort by value and then pick out the first and last three
 values.

@@ -1,5 +1,5 @@
 """
-# 2025 day 02 - Fulminating Farmland
+# 2026 day 2 - Fulminating Farmland
 
 ## Part 1
 
