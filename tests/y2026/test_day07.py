@@ -51,4 +51,4 @@ def test_equation_remaining_branches() -> None:
     # Covers calculate_rhs() rejecting a non-integer coordinate.
     eq.rhs = {Point(1, 0): Fraction(1, 2)}
     with pytest.raises(ValueError, match="non-integer result"):
-        eq.calculate_rhs()
+        _ = eq.calculate_rhs()
